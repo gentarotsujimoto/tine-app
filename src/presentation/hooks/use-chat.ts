@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import type { Message } from "@/domain/entities/message";
+import type { Message, ReplyTo } from "@/domain/entities/message";
 import { auth } from "@/infrastructure/firebase/firebase-client";
 import {
   subscribeToMessagesUseCase,
@@ -18,7 +18,7 @@ interface UseChatResult {
   uid: string | null;
   displayName: string;
   isReady: boolean;
-  sendMessage: (text: string) => Promise<void>;
+  sendMessage: (text: string, replyTo?: ReplyTo | null) => Promise<void>;
 }
 
 export function useChat(roomId: string): UseChatResult {
@@ -44,12 +44,13 @@ export function useChat(roomId: string): UseChatResult {
   }, [roomId, isReady]);
 
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, replyTo?: ReplyTo | null) => {
       if (!uid || !text.trim()) return;
       await sendMessageUseCase.execute(roomId, {
         text,
         senderId: uid,
         displayName,
+        replyTo,
       });
     },
     [roomId, uid, displayName]

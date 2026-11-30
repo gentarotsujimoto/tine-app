@@ -39,6 +39,7 @@ export class FirebaseChatRepository implements ChatRepository {
           senderId: data.senderId as string,
           displayName: data.displayName as string,
           createdAt: createdAt ? createdAt.toDate() : null,
+          replyTo: data.replyTo ?? null,
         };
       });
       onChange(messages);
@@ -52,6 +53,7 @@ export class FirebaseChatRepository implements ChatRepository {
       senderId: params.senderId,
       displayName: params.displayName,
       createdAt: serverTimestamp(),
+      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
     });
   }
 }

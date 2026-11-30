@@ -6,9 +6,10 @@ import type { Message } from "@/domain/entities/message";
 interface MessageListProps {
   messages: Message[];
   currentUid: string | null;
+  onReply: (message: Message) => void;
 }
 
-export function MessageList({ messages, currentUid }: MessageListProps) {
+export function MessageList({ messages, currentUid, onReply }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -27,30 +28,63 @@ export function MessageList({ messages, currentUid }: MessageListProps) {
         return (
           <div
             key={message.id}
-            className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}
+            className={`group flex items-end gap-1 ${isOwn ? "flex-row-reverse" : "flex-row"}`}
           >
-            {!isOwn && (
-              <span className="mb-0.5 ml-1 text-xs text-gray-500">
-                {message.displayName}
-              </span>
-            )}
-            <div
-              className={`max-w-[75%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm shadow-sm ${
-                isOwn
-                  ? "rounded-br-sm bg-emerald-500 text-white"
-                  : "rounded-bl-sm border bg-white text-gray-800"
-              }`}
+            {/* 返信ボタン */}
+            <button
+              type="button"
+              className="mb-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-400 opacity-0 transition-opacity hover:bg-gray-200 hover:text-gray-600 group-hover:opacity-100"
+              onClick={() => onReply(message)}
+              aria-label="返信"
             >
-              {message.text}
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 14 4 9 9 4" />
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+              </svg>
+            </button>
+
+            {/* メッセージ本体 */}
+            <div className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
+              {!isOwn && (
+                <span className="mb-0.5 ml-1 text-xs text-gray-500">
+                  {message.displayName}
+                </span>
+              )}
+              <div
+                className={`max-w-[75%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm shadow-sm ${
+                  isOwn
+                    ? "rounded-br-sm bg-emerald-500 text-white"
+                    : "rounded-bl-sm border bg-white text-gray-800"
+                }`}
+              >
+                {/* 引用ブロック */}
+                {message.replyTo && (
+                  <div
+                    className={`mb-2 rounded-lg border-l-4 px-2 py-1 text-xs ${
+                      isOwn
+                        ? "border-white/60 bg-emerald-600/40"
+                        : "border-emerald-400 bg-gray-100"
+                    }`}
+                  >
+                    <div className="mb-0.5 font-semibold truncate">
+                      {message.replyTo.displayName}
+                    </div>
+                    <div className="truncate opacity-80">
+                      {message.replyTo.text}
+                    </div>
+                  </div>
+                )}
+                {message.text}
+              </div>
+              {message.createdAt && (
+                <span className="mt-0.5 text-[10px] text-gray-400">
+                  {message.createdAt.toLocaleTimeString("ja-JP", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              )}
             </div>
-            {message.createdAt && (
-              <span className="mt-0.5 text-[10px] text-gray-400">
-                {message.createdAt.toLocaleTimeString("ja-JP", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </span>
-            )}
           </div>
         );
       })}
