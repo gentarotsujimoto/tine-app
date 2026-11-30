@@ -43,6 +43,14 @@ export function MessageList({ messages, currentUid }: MessageListProps) {
             >
               {message.text}
             </div>
+            {message.createdAt && (
+              <span className="mt-0.5 text-[10px] text-gray-400">
+                {message.createdAt.toLocaleTimeString("ja-JP", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            )}
           </div>
         );
       })}
