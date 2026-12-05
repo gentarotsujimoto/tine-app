@@ -1,10 +1,11 @@
-import type { Message, ReplyTo } from "@/domain/entities/message";
+import type { Attachment, Message, ReplyTo } from "@/domain/entities/message";
 
 export interface SendMessageParams {
   text: string;
   senderId: string;
   displayName: string;
   replyTo?: ReplyTo | null;
+  attachment?: Attachment | null;
 }
 
 export interface ChatRepository {

@@ -18,7 +18,12 @@ interface UseChatResult {
   uid: string | null;
   displayName: string;
   isReady: boolean;
-  sendMessage: (text: string, replyTo?: ReplyTo | null) => Promise<void>;
+  sendMessage: (
+    text: string,
+    replyTo?: ReplyTo | null,
+    file?: File | null,
+    onUploadProgress?: (progress: number) => void
+  ) => Promise<void>;
 }
 
 export function useChat(roomId: string): UseChatResult {
@@ -44,13 +49,20 @@ export function useChat(roomId: string): UseChatResult {
   }, [roomId, isReady]);
 
   const sendMessage = useCallback(
-    async (text: string, replyTo?: ReplyTo | null) => {
-      if (!uid || !text.trim()) return;
+    async (
+      text: string,
+      replyTo?: ReplyTo | null,
+      file?: File | null,
+      onUploadProgress?: (progress: number) => void
+    ) => {
+      if (!uid || (!text.trim() && !file)) return;
       await sendMessageUseCase.execute(roomId, {
         text,
         senderId: uid,
         displayName,
         replyTo,
+        file,
+        onUploadProgress,
       });
     },
     [roomId, uid, displayName]

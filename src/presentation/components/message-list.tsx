@@ -1,7 +1,41 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Message } from "@/domain/entities/message";
+import type { Attachment, Message } from "@/domain/entities/message";
+
+function AttachmentView({ attachment }: { attachment: Attachment }) {
+  const aspectRatio =
+    attachment.width && attachment.height
+      ? `${attachment.width} / ${attachment.height}`
+      : undefined;
+
+  if (attachment.type === "video") {
+    return (
+      <video
+        src={attachment.url}
+        poster={attachment.posterUrl ?? undefined}
+        controls
+        playsInline
+        preload="metadata"
+        className="max-h-80 w-full rounded-xl bg-black"
+        style={{ aspectRatio }}
+      />
+    );
+  }
+
+  return (
+    <a href={attachment.url} target="_blank" rel="noopener noreferrer">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={attachment.url}
+        alt="添付画像"
+        loading="lazy"
+        className="max-h-80 w-full rounded-xl bg-gray-100 object-cover"
+        style={{ aspectRatio }}
+      />
+    </a>
+  );
+}
 
 interface MessageListProps {
   messages: Message[];
@@ -50,6 +84,12 @@ export function MessageList({ messages, currentUid, onReply }: MessageListProps)
                   {message.displayName}
                 </span>
               )}
+              {message.attachment && (
+                <div className={`w-60 max-w-[75vw] ${message.text || message.replyTo ? "mb-1" : ""}`}>
+                  <AttachmentView attachment={message.attachment} />
+                </div>
+              )}
+              {(message.text || message.replyTo) && (
               <div
                 className={`max-w-[75%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm shadow-sm ${
                   isOwn
@@ -76,6 +116,7 @@ export function MessageList({ messages, currentUid, onReply }: MessageListProps)
                 )}
                 {message.text}
               </div>
+              )}
               {message.createdAt && (
                 <span className="mt-0.5 text-[10px] text-gray-400">
                   {message.createdAt.toLocaleTimeString("ja-JP", {

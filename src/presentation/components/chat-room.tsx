@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useChat } from "@/presentation/hooks/use-chat";
+import { attachmentLabel } from "@/domain/entities/message";
 import type { Message, ReplyTo } from "@/domain/entities/message";
 import { MessageList } from "./message-list";
 import { MessageInput } from "./message-input";
@@ -17,14 +18,16 @@ export function ChatRoom({ roomId }: ChatRoomProps) {
   const handleReply = useCallback((message: Message) => {
     setReplyingTo({
       id: message.id,
-      text: message.text,
+      text:
+        message.text ||
+        (message.attachment ? attachmentLabel(message.attachment.type) : ""),
       displayName: message.displayName,
     });
   }, []);
 
   const handleSend = useCallback(
-    async (text: string) => {
-      await sendMessage(text, replyingTo);
+    async (text: string, file: File | null, onProgress: (progress: number) => void) => {
+      await sendMessage(text, replyingTo, file, onProgress);
       setReplyingTo(null);
     },
     [sendMessage, replyingTo]

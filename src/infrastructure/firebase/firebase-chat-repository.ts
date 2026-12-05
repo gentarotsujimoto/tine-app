@@ -40,6 +40,7 @@ export class FirebaseChatRepository implements ChatRepository {
           displayName: data.displayName as string,
           createdAt: createdAt ? createdAt.toDate() : null,
           replyTo: data.replyTo ?? null,
+          attachment: data.attachment ?? null,
         };
       });
       onChange(messages);
@@ -54,6 +55,7 @@ export class FirebaseChatRepository implements ChatRepository {
       displayName: params.displayName,
       createdAt: serverTimestamp(),
       ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+      ...(params.attachment ? { attachment: params.attachment } : {}),
     });
   }
 }
